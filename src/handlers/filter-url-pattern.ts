@@ -1,10 +1,12 @@
 import type { Context } from "#core/context.ts";
 import { type Handler, NoMatch, type RouteIntrinsics } from "#core/router.ts";
 
-const cache = new Map<string | URLPatternInit, URLPattern>();
+// unbounded growth?
+const cache = new Map<string, URLPattern>();
 
+// TODO: replace usage by `Map.prototype.getOrInsertComputed` when available on more platforms
 const cacheGetOrInsertComputed = (
-  pattern: string | URLPatternInit,
+  pattern: string,
   callback: () => URLPattern,
 ): URLPattern => {
   const result = cache.get(pattern);
@@ -37,12 +39,15 @@ export const filterURLPattern = <TCtxData extends RouteIntrinsics>(
     const urlPatternResult = (
       pattern instanceof URLPattern
         ? pattern
-        : // TODO: replace by `Map.prototype.getOrInsertComputed` when available on more platforms
-          cacheGetOrInsertComputed(pattern, () =>
-            typeof pattern === "string"
-              ? new URLPattern({ pathname: pattern })
-              : new URLPattern(pattern),
-          )
+        : typeof pattern === "string"
+          ? cacheGetOrInsertComputed(
+              pattern,
+              () => new URLPattern({ pathname: pattern }),
+            )
+          : cacheGetOrInsertComputed(
+              JSON.stringify(pattern),
+              () => new URLPattern(pattern),
+            )
     ).exec(ctx.request.url);
 
     if (urlPatternResult === null) {
