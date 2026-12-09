@@ -19,8 +19,8 @@ export interface Pipe<
     TInitialCtxData,
     | (undefined extends Awaited<TReturn> ? TCtxData : never)
     | Context.Unwrap<Awaited<TReturn>>,
-    // If TResponse is strictly undefined (which would be the case for a nil pipe), override, otherwise accumulate.
-    | (undefined extends TResponse ? never : TResponse)
+    // If TResponse is strictly undefined (which would be the case for a nil pipe), override, otherwise accumulate (excluding undefined).
+    | ([TResponse] extends [undefined] ? never : Exclude<TResponse, undefined>)
     | ExtractNonCtx<Awaited<TReturn>>
   >;
 
