@@ -30,6 +30,20 @@ it("returns undefined for nil pipes", () => {
   expectTypeOf(testPipe).toEqualTypeOf<Handler<object, Promise<undefined>>>();
 });
 
+it("accumulates with never union", () => {
+  const testPipe = createPipe()
+    .pipe(() => "hello world" as string | undefined | null)
+    .pipe(() => {
+      throw "oopsie";
+    })
+    .intoHandler();
+
+  // Pipe with a final handler that can't return undefined should exclude undefined from its return type
+  expectTypeOf(testPipe).toEqualTypeOf<
+    Handler<object, Promise<string | null>>
+  >();
+});
+
 it("accumulates over undefined union", () => {
   const testPipe = createPipe()
     .pipe(() => "hello world" as string | undefined | null)
