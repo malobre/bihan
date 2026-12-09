@@ -7,7 +7,7 @@ type ExtractNonCtx<T> = T extends Context<infer _TCtxData> ? never : T;
 export interface Pipe<
   TInitialCtxData extends object,
   TCtxData extends object,
-  TResponse,
+  TResponse = undefined,
 > {
   pipe<TReturn>(
     handler: [TCtxData] extends [never]
@@ -19,12 +19,13 @@ export interface Pipe<
     TInitialCtxData,
     | (undefined extends Awaited<TReturn> ? TCtxData : never)
     | Context.Unwrap<Awaited<TReturn>>,
-    // If TResponse is strictly undefined (which would be the case for a nil pipe), override, otherwise accumulate (excluding undefined).
-    | ([TResponse] extends [undefined] ? never : Exclude<TResponse, undefined>)
-    | ExtractNonCtx<Awaited<TReturn>>
+    Exclude<TResponse, undefined> | ExtractNonCtx<Awaited<TReturn>>
   >;
 
-  intoHandler(): Handler<TInitialCtxData, Promise<TResponse>>;
+  intoHandler(): Handler<
+    TInitialCtxData,
+    Promise<[TResponse] extends [never] ? undefined : TResponse>
+  >;
 }
 
 export namespace Pipe {
@@ -34,11 +35,7 @@ export namespace Pipe {
       : never;
 }
 
-export type NilPipe<TCtxData extends object> = Pipe<
-  TCtxData,
-  TCtxData,
-  undefined
->;
+export type NilPipe<TCtxData extends object> = Pipe<TCtxData, TCtxData>;
 
 const pipeImpl = <TCtxData extends object>(
   handlers: Handler<TCtxData, unknown>[],

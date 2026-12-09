@@ -24,6 +24,12 @@ it("accumulates context through pipe", () => {
   expectTypeOf(testPipe).toEqualTypeOf<Handler<object, Promise<string>>>();
 });
 
+it("returns undefined for nil pipes", () => {
+  const testPipe = createPipe().intoHandler();
+
+  expectTypeOf(testPipe).toEqualTypeOf<Handler<object, Promise<undefined>>>();
+});
+
 it("accumulates over undefined union", () => {
   const testPipe = createPipe()
     .pipe(() => "hello world" as string | undefined | null)
