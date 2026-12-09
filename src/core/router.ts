@@ -51,13 +51,17 @@ export const route: {
     createRoutes: CreateRoutes<object, TRoutes>,
     request: Request,
     ctxData?: undefined,
-  ): Promise<Pipe.ReturnType<TRoutes[number]> | undefined>;
+  ): Promise<
+    Exclude<Pipe.ReturnType<TRoutes[number]>, typeof NoMatch> | undefined
+  >;
 
   <TCtxData extends object, TRoutes extends RoutePipe<TCtxData>[]>(
     createRoutes: CreateRoutes<TCtxData, TRoutes>,
     request: Request,
     ctxData: TCtxData,
-  ): Promise<Pipe.ReturnType<TRoutes[number]> | undefined>;
+  ): Promise<
+    Exclude<Pipe.ReturnType<TRoutes[number]>, typeof NoMatch> | undefined
+  >;
 } = async <TCtxData extends object, TRoutes extends RoutePipe<TCtxData>[]>(
   createRoutes: CreateRoutes<TCtxData, TRoutes>,
   request: Request,

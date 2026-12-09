@@ -24,6 +24,18 @@ it("accumulates context through pipe", () => {
   expectTypeOf(testPipe).toEqualTypeOf<Handler<object, Promise<string>>>();
 });
 
+it("accumulates over undefined union", () => {
+  const testPipe = createPipe()
+    .pipe(() => "hello world" as string | undefined | null)
+    .pipe(() => 42 as number)
+    .intoHandler();
+
+  // Pipe with a final handler that can't return undefined should exclude undefined from its return type
+  expectTypeOf(testPipe).toEqualTypeOf<
+    Handler<object, Promise<string | number | null>>
+  >();
+});
+
 it("handles branching with different return types", () => {
   const branchingPipe = createPipe()
     .pipe((ctx) => ctx.with({ a: true }))
