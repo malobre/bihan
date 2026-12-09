@@ -28,11 +28,11 @@
   },
   "devDependencies": {
     "@biomejs/biome": "=2.6.10",
-    "@vitest/coverage-v8": "^4.0.16",
-    "@vitest/ui": "^4.0.16",
-    "tsdown": "^0.18.3",
-    "typescript": "^5.9.3",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "tsdown": "^0.23.9",
+    "typescript": "^7.0.2",
     "urlpattern-polyfill": "^10.1.0",
-    "vitest": "=4.0.16"
+    "vitest": "=5.1.2"
   }
 }
