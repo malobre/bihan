@@ -17,28 +17,28 @@ npm install @malobre/bihan
 ## Usage
 
 ```typescript
-import { route } from '@malobre/bihan';
+import { route } from "@malobre/bihan";
 
 await route(
   ({ on }) => [
     // Simple route returning data
-    on('GET', '/health').pipe(() => ({ status: 'ok' })),
+    on("GET", "/health").pipe(() => ({ status: "ok" })),
 
     // Route with path parameters
-    on('GET', '/users/:id').pipe((ctx) => {
-      const userId = ctx.urlPatternResult.pathname.groups['id'];
+    on("GET", "/users/:id").pipe((ctx) => {
+      const userId = ctx.urlPatternResult.pathname.groups["id"];
       return Response.json({ userId });
     }),
 
     // Middleware with context augmentation
-    on('GET', '/api/user')
-      .pipe((ctx) => ctx.with({user: "John"}))
+    on("GET", "/api/user")
+      .pipe((ctx) => ctx.with({ user: "John" }))
       .pipe((ctx) => {
         // ctx.user is properly typed
         return Response.json({ message: `Hello ${ctx.user}` });
       }),
   ],
-  request
+  request,
 );
 ```
 
@@ -49,6 +49,7 @@ Functions in a pipe are called handlers, they take a single `Context` parameter.
 `Context` are objects, they provide a single `with(data)` function which return a new `Context` augmented with `data`
 The first handler in a pipe will receive a `Context<RouteIntrinsics>` which contains the HTTP request in its `request` field.
 Handlers can return any value, but some have specific effects:
+
 - a **`Context` object** - will be fed into the next handler
 - **`undefined`** - keep the current context for the next handler
 - **`NoMatch`** - tells the router to try other routes
@@ -120,17 +121,18 @@ Handlers that are not final, i.e. could return a `Context`, are prefixed by `wit
 - `withAuthorization`
 
 ### Composable handlers
+
 Create composable handlers by making them generic over the context data:
 
 ```typescript
-import type { Context } from '@malobre/bihan';
+import type { Context } from "@malobre/bihan";
 
 // Validation middleware - generic over context type
 const validateBody = async <TCtxData>(ctx: Context<TCtxData>) => {
   const body = await ctx.request.json();
 
   if (!body.name) {
-    return Response.json({ error: 'Name required' }, { status: 400 });
+    return Response.json({ error: "Name required" }, { status: 400 });
   }
 
   return ctx.with({ body });
