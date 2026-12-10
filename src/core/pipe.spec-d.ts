@@ -4,10 +4,6 @@ import { createPipe } from "./pipe.ts";
 import type { Handler } from "./router.ts";
 
 it("accumulates context through pipe", () => {
-  createPipe()
-    .pipe(() => "bleh")
-    .intoHandler();
-
   const testPipe = createPipe()
     .pipe((ctx) => ctx.with({ a: true }))
     .pipe((ctx) => {
