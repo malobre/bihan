@@ -26,6 +26,14 @@ it("returns undefined for nil pipes", () => {
   expectTypeOf(testPipe).toEqualTypeOf<Handler<object, Promise<undefined>>>();
 });
 
+it("returns undefined for context-only pipes", () => {
+  const testPipe = createPipe()
+    .pipe((ctx) => ctx)
+    .intoHandler();
+
+  expectTypeOf(testPipe).toEqualTypeOf<Handler<object, Promise<undefined>>>();
+});
+
 it("accumulates with never union", () => {
   const testPipe = createPipe()
     .pipe(() => "hello world" as string | undefined | null)
@@ -37,6 +45,30 @@ it("accumulates with never union", () => {
   // Pipe with a final handler that can't return undefined should exclude undefined from its return type
   expectTypeOf(testPipe).toEqualTypeOf<
     Handler<object, Promise<string | null>>
+  >();
+});
+
+it("properly combine context as final handler return", () => {
+  const testPipe = createPipe()
+    .pipe(() => 42 as number | undefined)
+    .pipe((ctx) => ctx)
+    .intoHandler();
+
+  // Pipe with a final handler that can't return undefined should exclude undefined from its return type
+  expectTypeOf(testPipe).toEqualTypeOf<
+    Handler<object, Promise<number | undefined>>
+  >();
+});
+
+it("handles void handlers", () => {
+  const testPipe = createPipe()
+    .pipe(() => 42 as number | undefined)
+    .pipe(() => {})
+    .intoHandler();
+
+  // Pipe with a final handler that can't return undefined should exclude undefined from its return type
+  expectTypeOf(testPipe).toEqualTypeOf<
+    Handler<object, Promise<number | undefined>>
   >();
 });
 
