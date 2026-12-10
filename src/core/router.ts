@@ -102,5 +102,5 @@ export const branch = async <TRes, TCtxData extends object>(
     pipe: NilPipe<NoInfer<TCtxData>>["pipe"],
   ) => Pipe<NoInfer<TCtxData>, object, TRes>,
   ctx: Context<TCtxData>,
-): Promise<[TRes] extends [never] ? undefined : TRes> =>
+): Promise<TRes extends void ? undefined : TRes> =>
   await factory(createPipe<TCtxData>().pipe).intoHandler()(ctx);

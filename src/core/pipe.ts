@@ -4,6 +4,8 @@ import type { Handler } from "./router.ts";
 // Extract non-context types from handler return type
 type ExtractNonCtx<T> = T extends Context<infer _TCtxData> ? never : T;
 
+type Replace<T, A, B> = T extends A ? B : T;
+
 export interface Pipe<
   TInitialCtxData extends object,
   TCtxData extends object,
@@ -19,12 +21,21 @@ export interface Pipe<
     TInitialCtxData,
     | (undefined extends Awaited<TReturn> ? TCtxData : never)
     | Context.Unwrap<Awaited<TReturn>>,
-    Exclude<TResponse, undefined> | ExtractNonCtx<Awaited<TReturn>>
+    | ([ExtractNonCtx<Awaited<TReturn>>] extends [never]
+        ? TResponse
+        : Exclude<TResponse, undefined>)
+    | Replace<ExtractNonCtx<Awaited<TReturn>>, void, undefined>
   >;
 
   intoHandler(): Handler<
     TInitialCtxData,
-    Promise<[TResponse] extends [never] ? undefined : TResponse>
+    Promise<
+      Replace<
+        [TCtxData] extends [never] ? Exclude<TResponse, undefined> : TResponse,
+        void,
+        undefined
+      >
+    >
   >;
 }
 
