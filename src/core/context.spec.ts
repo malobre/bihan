@@ -111,6 +111,16 @@ describe("context", () => {
       expect(typeof extended.with).toBe("function");
       expect(typeof furtherExtended.with).toBe("function");
     });
+
+    it("acts on its sibling data", () => {
+      const data = { name: "John" };
+
+      const ctx = createContext(data);
+
+      data.name = "Jack";
+
+      expect(ctx.with({}).name).toBe("John");
+    });
   });
 
   describe("isContext", () => {
