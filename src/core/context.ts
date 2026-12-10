@@ -67,5 +67,5 @@ export const createContext = <TData extends object>(
   data: TData,
 ): Context<TData> => ({
   ...data,
-  with: createWithFn(data),
+  with: createWithFn({ ...data }),
 });
