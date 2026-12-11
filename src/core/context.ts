@@ -27,8 +27,6 @@ export namespace Context {
   > = Context<MergeUnwrapped<TDataInitial, TDataNew>>;
 
   export type Unwrap<T> = T extends Context<infer TData> ? TData : never;
-
-  // type Flatten<T> = T  ? { [K in keyof T]: T[K] } & {} : T;
 }
 
 type Intrinsics<TData extends object> = {
