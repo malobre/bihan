@@ -64,6 +64,12 @@ const createWithFn = <TData extends object>(data: TData): WithFn<TData> => {
 export const createContext = <TData extends object>(
   data: TData,
 ): Context<TData> => {
+  const dataProto = Object.getPrototypeOf(data);
+
+  if (dataProto !== Object.prototype && dataProto !== null) {
+    throw new TypeError("data must be a plain object");
+  }
+
   const copy = { ...data };
 
   Object.defineProperty(copy, "with", {
