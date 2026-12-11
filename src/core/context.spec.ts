@@ -39,6 +39,14 @@ describe("context", () => {
       expect(typeof ctx.with).toBe("function");
       expect(Object.keys(ctx).length).toBe(1);
     });
+
+    it("disallows non-plain objects", () => {
+      expect(() =>
+        createContext(new Function()),
+      ).toThrowErrorMatchingInlineSnapshot(
+        `[TypeError: data must be a plain object]`,
+      );
+    });
   });
 
   describe("with method", () => {
