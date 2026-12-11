@@ -63,7 +63,15 @@ const createWithFn = <TData extends object>(data: TData): WithFn<TData> => {
 
 export const createContext = <TData extends object>(
   data: TData,
-): Context<TData> => ({
-  ...data,
-  with: createWithFn({ ...data }),
-});
+): Context<TData> => {
+  const copy = { ...data };
+
+  Object.defineProperty(copy, "with", {
+    value: createWithFn(copy),
+    enumerable: true,
+    writable: false,
+    configurable: false,
+  });
+
+  return copy satisfies TData as Context<TData>;
+};
