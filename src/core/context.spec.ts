@@ -121,6 +121,14 @@ describe("context", () => {
 
       expect(ctx.with({}).name).toBe("John");
     });
+
+    it("preserves mutated data", () => {
+      const context = createContext({ name: "John" });
+
+      context.name = "Jack";
+
+      expect(context.with({}).name).toBe("Jack");
+    });
   });
 
   describe("isContext", () => {
