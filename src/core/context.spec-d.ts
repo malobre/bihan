@@ -1,13 +1,25 @@
-import { expectTypeOf, it } from "vitest";
+import { describe, expectTypeOf, it } from "vitest";
 
 import { createContext } from "./context.ts";
 
-it("creates", () => {
-  expectTypeOf(
-    createContext({
-      a: true,
-    }),
-  ).toMatchObjectType<{ a: boolean }>();
+describe("createContext", () => {
+  it("creates", () => {
+    expectTypeOf(
+      createContext({
+        a: true,
+      }),
+    ).toMatchObjectType<{ a: boolean }>();
+  });
+
+  it("handles union type", () => {
+    const context = createContext({} as { a: boolean } | { b: boolean });
+
+    if ("a" in context) {
+      expectTypeOf(context).toMatchObjectType<{ a: boolean }>();
+    } else {
+      expectTypeOf(context).toMatchObjectType<{ b: boolean }>();
+    }
+  });
 });
 
 it("extends", () => {

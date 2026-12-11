@@ -76,9 +76,7 @@ export const route: {
           .pipe(filterURLPattern(pattern)),
     }),
   )) {
-    const context = createContext<
-      Context.MergeUnwrapped<TCtxData, RouteIntrinsics>
-    >({
+    const context = createContext<TCtxData, RouteIntrinsics>({
       ...ctxData,
       request,
     });

@@ -9,22 +9,27 @@ type WithFn<TDataInitial extends object> = {
 };
 
 // A context wrapper that provides type-safe context augmentation via the `.with()` method.
-export type Context<TData extends object> = Omit<
-  TData,
-  keyof Intrinsics<TData>
-> &
+export type Context<TData extends object> = (TData extends object
+  ? Omit<TData, keyof Intrinsics<TData>>
+  : never) &
   Intrinsics<TData>;
 
 export namespace Context {
+  // The conditional distributes over union `TDataInitial`: without it, `Omit`
+  // collapses disjoint unions to their common keys and the data is lost.
   export type MergeUnwrapped<
     TDataInitial extends object,
     TDataNew extends object,
-  > = Omit<TDataInitial, keyof TDataNew> & TDataNew;
+  > = TDataInitial extends object
+    ? Omit<TDataInitial, keyof TDataNew> & TDataNew
+    : never;
 
   export type Merge<
     TDataInitial extends object,
     TDataNew extends object,
-  > = Context<MergeUnwrapped<TDataInitial, TDataNew>>;
+  > = TDataInitial extends object
+    ? Context<MergeUnwrapped<TDataInitial, TDataNew>>
+    : never;
 
   export type Unwrap<T> = T extends Context<infer TData> ? TData : never;
 }
@@ -61,9 +66,17 @@ const createWithFn = <TData extends object>(data: TData): WithFn<TData> => {
   return withFn satisfies WithFn<TData>;
 };
 
-export const createContext = <TData extends object>(
-  data: TData,
-): Context<TData> => {
+export const createContext: {
+  <TData extends object>(data: TData): Context<TData>;
+
+  // `data` is a spread-merge of `TDataInitial` then `TDataNew` (later keys
+  // win), so the context data type is the distributed merge of both.
+  <TDataInitial extends object, TDataNew extends object>(
+    data: TDataInitial & TDataNew,
+  ): Context<Context.MergeUnwrapped<TDataInitial, TDataNew>>;
+
+  (data: object): Context<object>;
+} = (data: object) => {
   const dataProto = Object.getPrototypeOf(data);
 
   if (dataProto !== Object.prototype && dataProto !== null) {
@@ -79,5 +92,5 @@ export const createContext = <TData extends object>(
     configurable: false,
   });
 
-  return copy satisfies TData as Context<TData>;
+  return copy satisfies object as Context<object>;
 };
