@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 
-export default defineConfig((env) => ({
+export default defineConfig(() => ({
   test: {
     typecheck: {
       enabled: true,
@@ -10,16 +10,5 @@ export default defineConfig((env) => ({
       include: ["src/**"],
       exclude: ["*.spec-d.ts", "*.bench.ts"],
     },
-    ...(env.mode === "benchmark"
-      ? {
-          fileParallelism: false,
-          execArgv: [
-            "--cpu-prof",
-            "--cpu-prof-dir=node_modules/.cache/bihan/vitest-prof",
-            "--heap-prof",
-            "--heap-prof-dir=node_modules/.cache/bihan/vitest-prof",
-          ],
-        }
-      : {}),
   },
 }));
