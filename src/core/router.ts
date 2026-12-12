@@ -55,8 +55,14 @@ export const route: {
     Exclude<Pipe.ReturnType<TRoutes[number]>, typeof NoMatch> | undefined
   >;
 
-  <TCtxData extends object, TRoutes extends RoutePipe<TCtxData>[]>(
-    createRoutes: CreateRoutes<TCtxData, TRoutes>,
+  <
+    TCtxData extends object | undefined,
+    TRoutes extends RoutePipe<TCtxData extends object ? TCtxData : object>[],
+  >(
+    createRoutes: CreateRoutes<
+      TCtxData extends object ? TCtxData : object,
+      TRoutes
+    >,
     request: Request,
     ctxData: TCtxData,
   ): Promise<
