@@ -4,24 +4,6 @@ import { type Handler, NoMatch, type RouteIntrinsics } from "#core/router.ts";
 // unbounded growth?
 const cache = new Map<string, URLPattern>();
 
-// TODO: replace usage by `Map.prototype.getOrInsertComputed` when available on more platforms
-const cacheGetOrInsertComputed = (
-  pattern: string,
-  callback: () => URLPattern,
-): URLPattern => {
-  const result = cache.get(pattern);
-
-  if (result) {
-    return result;
-  }
-
-  const value = callback();
-
-  cache.set(pattern, value);
-
-  return value;
-};
-
 export const filterURLPattern = <TCtxData extends RouteIntrinsics>(
   // A pathname component pattern, URLPattern or URLPatternInit
   pattern: string | URLPattern | URLPatternInit,
@@ -40,11 +22,11 @@ export const filterURLPattern = <TCtxData extends RouteIntrinsics>(
       pattern instanceof URLPattern
         ? pattern
         : typeof pattern === "string"
-          ? cacheGetOrInsertComputed(
+          ? cache.getOrInsertComputed(
               pattern,
               () => new URLPattern({ pathname: pattern }),
             )
-          : cacheGetOrInsertComputed(
+          : cache.getOrInsertComputed(
               JSON.stringify(pattern),
               () => new URLPattern(pattern),
             )
