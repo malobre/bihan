@@ -37,7 +37,15 @@ describe("context", () => {
       const ctx = createContext({});
 
       expect(typeof ctx.with).toBe("function");
-      expect(Object.keys(ctx).length).toBe(1);
+      expect(Object.keys(ctx).length).toBe(0);
+    });
+
+    it("keeps `with` non-enumerable", () => {
+      const ctx = createContext({ name: "test" });
+
+      expect(Object.keys(ctx)).toEqual(["name"]);
+      expect(JSON.stringify(ctx)).toBe(`{"name":"test"}`);
+      expect({ ...ctx }).toEqual({ name: "test" });
     });
 
     it("disallows non-plain objects", () => {
@@ -136,6 +144,12 @@ describe("context", () => {
       context.name = "Jack";
 
       expect(context.with({}).name).toBe("Jack");
+    });
+
+    it("preserves with from overrides", () => {
+      const ctx = createContext({ with: "override" });
+
+      expect(ctx.with).not.toBe("override");
     });
   });
 

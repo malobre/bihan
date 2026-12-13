@@ -3,6 +3,7 @@ const CONTEXT_BRAND: unique symbol = Symbol("context");
 
 type WithFn<TDataInitial extends object> = {
   <TDataNew extends object>(
+    this: object,
     data: TDataNew,
   ): Context.Merge<TDataInitial, TDataNew>;
   readonly [CONTEXT_BRAND]: unknown;
@@ -46,13 +47,22 @@ export const isContext = (value: unknown): value is Context<object> =>
   typeof value.with === "function" &&
   CONTEXT_BRAND in value.with;
 
-const createWithFn = <TData extends object>(data: TData): WithFn<TData> => {
-  const withFn: Omit<WithFn<TData>, typeof CONTEXT_BRAND> = <U>(ext: U) =>
-    createContext({ ...data, ...ext });
+const createWithFn = (): WithFn<object> => {
+  const withFn = function (this: object, ext: object) {
+    const descriptors = {
+      ...Object.getOwnPropertyDescriptors(this),
+      ...Object.getOwnPropertyDescriptors(ext),
+    };
 
-  const brandWithFn: <TData extends object>(
-    fn: Omit<WithFn<TData>, typeof CONTEXT_BRAND>,
-  ) => asserts fn is WithFn<TData> = (fn) => {
+    // biome-ignore lint/complexity/useLiteralKeys: index signature
+    delete descriptors["with"];
+
+    return Object.create(CONTEXT_PROTO, descriptors) as Context<object>;
+  };
+
+  const brandWithFn: (
+    fn: Omit<WithFn<object>, typeof CONTEXT_BRAND>,
+  ) => asserts fn is WithFn<object> = (fn) => {
     Object.defineProperty(fn, CONTEXT_BRAND, {
       value: undefined,
       writable: false,
@@ -63,8 +73,21 @@ const createWithFn = <TData extends object>(data: TData): WithFn<TData> => {
 
   brandWithFn(withFn);
 
-  return withFn satisfies WithFn<TData>;
+  return withFn;
 };
+
+// Shared prototype for all contexts.
+const CONTEXT_PROTO = Object.create(
+  {},
+  {
+    with: {
+      value: createWithFn(),
+      enumerable: false,
+      writable: false,
+      configurable: false,
+    },
+  },
+);
 
 export const createContext: {
   <TData extends object>(data: TData): Context<TData>;
@@ -83,14 +106,10 @@ export const createContext: {
     throw new TypeError("data must be a plain object");
   }
 
-  const copy = { ...data };
+  const descriptors = Object.getOwnPropertyDescriptors(data);
 
-  Object.defineProperty(copy, "with", {
-    value: createWithFn(copy),
-    enumerable: true,
-    writable: false,
-    configurable: false,
-  });
+  // biome-ignore lint/complexity/useLiteralKeys: index signature
+  delete descriptors["with"];
 
-  return copy satisfies object as Context<object>;
+  return Object.create(CONTEXT_PROTO, descriptors) as Context<object>;
 };

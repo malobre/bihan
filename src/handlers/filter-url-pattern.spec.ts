@@ -75,7 +75,6 @@ it("accepts a string as a URLPattern pathname component", () => {
           "input": "",
         },
       },
-      "with": [Function],
     }
   `);
 });
@@ -141,7 +140,6 @@ it("accepts an URLPattern instance", () => {
           "input": "",
         },
       },
-      "with": [Function],
     }
   `);
 });
@@ -207,7 +205,6 @@ it("accepts a URLPatternInit object", () => {
           "input": "",
         },
       },
-      "with": [Function],
     }
   `);
 });
