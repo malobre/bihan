@@ -1,41 +1,35 @@
 import { expect, it } from "vitest";
-import { branch, NoMatch, route } from "./router.ts";
+import { branch, createRouter, NoMatch } from "./router.ts";
 
 it("let errors bubble", async () => {
   const request = new Request("https://dummy.invalid");
 
   await expect(
-    route(
-      ({ createPipe }) => [
-        createPipe().pipe(() => {
-          throw "an error";
-        }),
-      ],
-      request,
-    ),
+    createRouter(({ createPipe }) => [
+      createPipe().pipe(() => {
+        throw "an error";
+      }),
+    ])(request),
   ).rejects.toThrowErrorMatchingInlineSnapshot(`"an error"`);
 });
 
 it("returns undefined when no route matches", async () => {
   const request = new Request("https://dummy.invalid");
 
-  await expect(route(() => [], request)).resolves.toBeUndefined();
+  await expect(createRouter(() => [])(request)).resolves.toBeUndefined();
 });
 
 it("can create branches", async () => {
   const request = new Request("https://dummy.invalid");
 
   await expect(
-    route(
-      ({ createPipe }) => [
-        createPipe().pipe((ctx) => {
-          return branch((pipe) => {
-            return pipe(() => ({ success: true }));
-          }, ctx);
-        }),
-      ],
-      request,
-    ),
+    createRouter(({ createPipe }) => [
+      createPipe().pipe((ctx) => {
+        return branch((pipe) => {
+          return pipe(() => ({ success: true }));
+        }, ctx);
+      }),
+    ])(request),
   ).resolves.toMatchInlineSnapshot(`
     {
       "success": true,
@@ -47,8 +41,7 @@ it("provides `on` util", async () => {
   const request = new Request("https://dummy.invalid");
 
   await expect(
-    route(
-      ({ on }) => [on("GET", "/").pipe(() => ({ success: true }))],
+    createRouter(({ on }) => [on("GET", "/").pipe(() => ({ success: true }))])(
       request,
     ),
   ).resolves.toMatchInlineSnapshot(`
@@ -62,18 +55,60 @@ it("handles `NoMatch`", async () => {
   const request = new Request("https://dummy.invalid");
 
   await expect(
-    route(
-      ({ createPipe }) => [
-        createPipe().pipe(() => {
-          return NoMatch;
-        }),
-        createPipe().pipe(() => ({ success: true })),
-      ],
-      request,
-    ),
+    createRouter(({ createPipe }) => [
+      createPipe().pipe(() => {
+        return NoMatch;
+      }),
+      createPipe().pipe(() => ({ success: true })),
+    ])(request),
   ).resolves.toMatchInlineSnapshot(`
     {
       "success": true,
     }
   `);
+});
+
+it("provides seed ctxData to handlers", async () => {
+  const request = new Request("https://dummy.invalid");
+
+  const route = createRouter(
+    ({ createPipe }) => [createPipe().pipe((ctx) => ctx.seed)],
+    { seed: "value" },
+  );
+
+  await expect(route(request)).resolves.toBe("value");
+});
+
+it("provides seed ctxData through on()", async () => {
+  const request = new Request("https://dummy.invalid/health");
+
+  const route = createRouter(
+    ({ on }) => [on("GET", "/health").pipe((ctx) => ctx.seed)],
+    { seed: "value" },
+  );
+
+  await expect(route(request)).resolves.toBe("value");
+});
+
+it("merges per-request ctxData over the seed", async () => {
+  const request = new Request("https://dummy.invalid");
+
+  const route = createRouter(
+    ({ createPipe }) => [createPipe().pipe((ctx) => [ctx.a, ctx.b])],
+    { a: 1, b: 2 },
+  );
+
+  await expect(route(request, { a: 10, b: 20 })).resolves.toEqual([10, 20]);
+});
+
+it("injects the request over seed data", async () => {
+  const seedRequest = new Request("https://seed.invalid");
+  const request = new Request("https://dummy.invalid/health");
+
+  const route = createRouter(
+    ({ createPipe }) => [createPipe().pipe((ctx) => ctx.request)],
+    { request: seedRequest },
+  );
+
+  await expect(route(request)).resolves.toBe(request);
 });

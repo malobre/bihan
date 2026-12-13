@@ -14,60 +14,68 @@ A tiny, type-safe router built on URLPattern with zero dependencies.
 npm install @malobre/bihan
 ```
 
+## Requirements
+
+Bihan relies on the [`URLPattern`](https://developer.mozilla.org/en-US/docs/Web/API/URLPattern) global: Node.js ≥ 24, Deno, Bun, Cloudflare Workers, Chrome/Edge ≥ 95, Firefox ≥ 142, Safari ≥ 26.
+
+The package ships compiled JavaScript and type declarations from `dist/`.
+
 ## Usage
 
 ```typescript
-import { route } from "@malobre/bihan";
+import { createRouter } from "@malobre/bihan";
 
-await route(
-  ({ on }) => [
-    // Simple route returning data
-    on("GET", "/health").pipe(() => ({ status: "ok" })),
+// `request` is the incoming Request, e.g. from a fetch handler.
+const route = createRouter(({ on }) => [
+  // Simple route returning data
+  on("GET", "/health").pipe(() => ({ status: "ok" })),
 
-    // Route with path parameters
-    on("GET", "/users/:id").pipe((ctx) => {
-      const userId = ctx.urlPatternResult.pathname.groups["id"];
-      return Response.json({ userId });
+  // Route with path parameters
+  on("GET", "/users/:id").pipe((ctx) => {
+    const userId = ctx.urlPatternResult.pathname.groups["id"];
+    return Response.json({ userId });
+  }),
+
+  // Middleware with context augmentation
+  on("GET", "/api/user")
+    .pipe((ctx) => ctx.with({ user: "John" }))
+    .pipe((ctx) => {
+      // ctx.user is properly typed
+      return Response.json({ message: `Hello ${ctx.user}` });
     }),
+]);
 
-    // Middleware with context augmentation
-    on("GET", "/api/user")
-      .pipe((ctx) => ctx.with({ user: "John" }))
-      .pipe((ctx) => {
-        // ctx.user is properly typed
-        return Response.json({ message: `Hello ${ctx.user}` });
-      }),
-  ],
-  request,
-);
+const result = await route(request);
 ```
 
 ## Design
 
 In bihan, routes are chains of functions, we call them "pipes".
 Functions in a pipe are called handlers, they take a single `Context` parameter.
-`Context` are objects, they provide a single `with(data)` function which return a new `Context` augmented with `data`
-The first handler in a pipe will receive a `Context<RouteIntrinsics>` which contains the HTTP request in its `request` field.
+`Context` are objects; they provide a single `with(data)` method which returns a new `Context` augmented with `data`, overriding existing keys.
+The first handler in a pipe receives a `Context` holding the HTTP `request` and any seed `ctxData`.
+
 Handlers can return any value, but some have specific effects:
 
-- a **`Context` object** - will be fed into the next handler
+- a **`Context` object** - fed into the next handler
 - **`undefined`** - keep the current context for the next handler
-- **`NoMatch`** - tells the router to try other routes
-- **Any other value** - Terminates the route and returns that value
+- **`NoMatch`** - abort the pipe; the router tries the next route
+- **any other value** - terminate the pipe and return that value
+
+A pipe that completes without terminating (every handler returned `undefined` or a `Context`) produces `undefined`.
 
 ## API
 
-### `route(createRoutes, request, ctxData?)`
+### `createRouter(createRoutes, ctxData?)`
 
-Routes an incoming request to the first matching handler.
+Creates a routing function.
 
 **Parameters:**
 
-- `createRoutes({ createPipe, on })` - Factory function that returns an array of routes
-- `request` - The incoming `Request` object
-- `ctxData` - Optional initial context data available to all handlers
+- `createRoutes({ createPipe, on })` - factory returning an array of routes (pipes)
+- `ctxData` - optional seed data available to every handler; union-typed seed data is preserved in handler context types
 
-**Returns:** The handler result, or `undefined` if no route matched.
+**Returns:** `(request, ctxDataOverride?) => Promise<T | undefined>`, routing an incoming request to the first matching route.
 
 **Behavior:**
 
@@ -76,32 +84,22 @@ Routes an incoming request to the first matching handler.
 
 #### `on(method, pattern)`
 
-A shorthand for `createPipe().pipe(filterMethod(method)).pipe(filterURLPattern(pattern))`.
-
-Registers a route and returns a pipe builder.
+Shorthand for `createPipe().pipe(filterMethod(method)).pipe(filterURLPattern(pattern))`.
 
 **Parameters:**
 
-- `method` - an HTTP method, an array of methods, or `AnyMethod` symbol
-- `pattern` - URL pattern as:
-  - String (interpreted as pathname): `'/users/:id'`
-  - URLPattern object: `new URLPattern({ pathname: '/users/:id' })`
-  - URLPatternInit: `{ pathname: '/users/:id', search: '*' }`
+- `method` - an HTTP method or an array of methods
+- `pattern` - a pathname string (`"/users/:id"`), a `URLPattern`, or a `URLPatternInit`
 
-**Returns:** A pipe builder with a `.pipe(handler)` method for adding handlers.
-
-**Pipe Behavior:**
-
-Handlers are added using `.pipe(handler)` and receive a `Context<T>`. They can return:
-
-- **`Context` object** - pass the context to the next handler
-- **`undefined`** - keep the current context for the next handler
-- **`NoMatch`** - tells the router to try other routes
-- **Any other value** - Terminates the route and returns that value
+**Returns:** a pipe builder with a `.pipe(handler)` method.
 
 #### `createPipe()`
 
-Used when more advanced filtering is needed, return an empty pipe, which will resolve to `undefined` if called.
+Provided to `createRoutes`; returns an empty pipe for custom handler chains. A pipe with no terminating handler resolves to `undefined`.
+
+### `branch(factory, ctx)`
+
+Runs a pipe factory against an existing context and returns its result, for reusing handler chains inside a handler.
 
 ## Handlers, middlewares, and filters
 
@@ -122,13 +120,15 @@ Handlers that are not final, i.e. could return a `Context`, are prefixed by `wit
 
 ### Composable handlers
 
-Create composable handlers by making them generic over the context data:
+Make handlers generic over the context data so they compose with any pipe:
 
 ```typescript
-import type { Context } from "@malobre/bihan";
+import type { Context, RouteIntrinsics } from "@malobre/bihan";
 
 // Validation middleware - generic over context type
-const validateBody = async <TCtxData>(ctx: Context<TCtxData>) => {
+const validateBody = async <TCtxData extends RouteIntrinsics>(
+  ctx: Context<TCtxData>,
+) => {
   const body = await ctx.request.json();
 
   if (!body.name) {

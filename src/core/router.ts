@@ -46,12 +46,14 @@ type CreateRoutes<
 //
 // Routes are matched in the order they are defined. The first route that matches
 // both the HTTP method and URL pattern will handle the request.
-export const route: {
+export const createRouter: {
   <TRoutes extends RoutePipe<object>[]>(
     createRoutes: CreateRoutes<object, TRoutes>,
+    ctxData?: undefined,
+  ): (
     request: Request,
     ctxData?: undefined,
-  ): Promise<
+  ) => Promise<
     Exclude<Pipe.ReturnType<TRoutes[number]>, typeof NoMatch> | undefined
   >;
 
@@ -63,42 +65,58 @@ export const route: {
       TCtxData extends object ? TCtxData : object,
       TRoutes
     >,
-    request: Request,
     ctxData: TCtxData,
-  ): Promise<
+  ): (
+    request: Request,
+    ctxData?: TCtxData,
+  ) => Promise<
     Exclude<Pipe.ReturnType<TRoutes[number]>, typeof NoMatch> | undefined
   >;
-} = async <TCtxData extends object, TRoutes extends RoutePipe<TCtxData>[]>(
+
+  <
+    TCtxData extends object | undefined,
+    TRoutes extends RoutePipe<TCtxData extends object ? TCtxData : object>[],
+  >(
+    createRoutes: CreateRoutes<
+      TCtxData extends object ? TCtxData : object,
+      TRoutes
+    >,
+    ctxData?: TCtxData,
+  ): (
+    request: Request,
+    ctxData: TCtxData,
+  ) => Promise<
+    Exclude<Pipe.ReturnType<TRoutes[number]>, typeof NoMatch> | undefined
+  >;
+} = <TCtxData extends object, TRoutes extends RoutePipe<TCtxData>[]>(
   createRoutes: CreateRoutes<TCtxData, TRoutes>,
-  request: Request,
   ctxData: TCtxData,
 ) => {
-  for (const route of Iterator.from(
-    createRoutes({
-      createPipe: () => createPipe(),
-      on: (method, pattern) =>
-        createPipe<RouteIntrinsics>()
-          .pipe(filterMethod(method))
-          .pipe(filterURLPattern(pattern)),
-    }),
-  )) {
-    const context = createContext<TCtxData, RouteIntrinsics>({
-      ...ctxData,
-      request,
-    });
+  const routes = createRoutes({
+    createPipe: () => createPipe(),
+    on: (method, pattern) =>
+      createPipe<RouteIntrinsics>()
+        .pipe(filterMethod(method))
+        .pipe(filterURLPattern(pattern)),
+  }).map((pipe) => pipe.intoHandler());
 
-    const handler = route.intoHandler();
+  return async (request: Request, ctxDataOverride: TCtxData) => {
+    const base = { ...ctxData, ...ctxDataOverride, request };
 
-    const result = await handler(context);
+    for (const handler of routes) {
+      const context = createContext<TCtxData, RouteIntrinsics>(base);
 
-    if (result === NoMatch) {
-      continue;
+      const result = await handler(context);
+
+      if (result === NoMatch) {
+        continue;
+      }
+
+      return result;
     }
 
-    return result;
-  }
-
-  return undefined;
+    return undefined;
+  };
 };
 
 export const branch = async <TRes, TCtxData extends object>(
