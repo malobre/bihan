@@ -17,20 +17,21 @@ export const filterURLPattern = <TCtxData extends RouteIntrinsics>(
       }
     >
 > => {
+  const urlPattern =
+    pattern instanceof URLPattern
+      ? pattern
+      : typeof pattern === "string"
+        ? cache.getOrInsertComputed(
+            pattern,
+            () => new URLPattern({ pathname: pattern }),
+          )
+        : cache.getOrInsertComputed(
+            JSON.stringify(pattern),
+            () => new URLPattern(pattern),
+          );
+
   return (ctx) => {
-    const urlPatternResult = (
-      pattern instanceof URLPattern
-        ? pattern
-        : typeof pattern === "string"
-          ? cache.getOrInsertComputed(
-              pattern,
-              () => new URLPattern({ pathname: pattern }),
-            )
-          : cache.getOrInsertComputed(
-              JSON.stringify(pattern),
-              () => new URLPattern(pattern),
-            )
-    ).exec(ctx.request.url);
+    const urlPatternResult = urlPattern.exec(ctx.request.url);
 
     if (urlPatternResult === null) {
       return NoMatch;
