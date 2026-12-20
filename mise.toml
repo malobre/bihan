@@ -1,0 +1,45 @@
+[settings]
+idiomatic_version_file_enable_tools = ["npm", "node"]
+
+[tools]
+"github:biomejs/biome" = "@biomejs/biome@2.6.10"
+
+[wrappers.tsc]
+command = "{{config_root}}/node_modules/.bin/tsc"
+
+[tasks.install]
+run = "npm ci"
+sources = ["package.json", "package-lock.json"]
+outputs = ["node_modules"]
+
+[tasks.tidy]
+run = "biome check --write"
+
+[tasks.check]
+run = [{ task ="check:*" }]
+
+[tasks.test]
+depends = ["install"]
+run = [
+  "tsc --build --noCheck",
+  "npx vitest dev"
+]
+
+[tasks."check:tsc"]
+depends = ["install"]
+run = "tsc --project tsconfig.src.json"
+
+[tasks."check:biome"]
+run = "biome ci --error-on-warnings"
+
+[tasks."check:tests"]
+depends = ["install"]
+run = "npx vitest run"
+
+[tasks.bench]
+depends = ["install"]
+run = "npx vitest bench"
+
+[tasks.coverage]
+depends = ["install"]
+run = "npx vitest run --typecheck=false --coverage --coverage.reporter=text"
