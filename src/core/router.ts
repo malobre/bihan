@@ -3,15 +3,12 @@ import { filterURLPattern } from "#src/handlers/filter-url-pattern.ts";
 import { type Context, createContext } from "./context.ts";
 import { createPipe, type NilPipe, type Pipe } from "./pipe.ts";
 
+export type { Handler } from "./pipe.ts";
+
 export type RouteIntrinsics = {
   // The incoming HTTP request
   request: Request;
 };
-
-// A route handler function that receives a context and returns a value.
-export type Handler<TCtxData extends object, TReturn> = (
-  ctx: Context<TCtxData>,
-) => TReturn;
 
 type RoutePipe<TCtxData extends object, TRes = unknown> = Pipe<
   Context.MergeUnwrapped<TCtxData, RouteIntrinsics>,

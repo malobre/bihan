@@ -1,5 +1,9 @@
 import { type Context, isContext } from "./context.ts";
-import type { Handler } from "./router.ts";
+
+// A route handler function that receives a context and returns a value.
+export type Handler<TCtxData extends object, TReturn> = (
+  ctx: Context<TCtxData>,
+) => TReturn;
 
 // Extract non-context types from handler return type
 type ExtractNonCtx<T> = T extends Context<infer _TCtxData> ? never : T;

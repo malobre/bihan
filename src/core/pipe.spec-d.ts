@@ -1,7 +1,6 @@
 import { expectTypeOf, it } from "vitest";
 
-import { createPipe } from "./pipe.ts";
-import type { Handler } from "./router.ts";
+import { createPipe, type Handler } from "./pipe.ts";
 
 it("accumulates context through pipe", () => {
   const testPipe = createPipe()
