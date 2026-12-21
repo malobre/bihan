@@ -1,5 +1,9 @@
-import type { Context } from "#core/context.ts";
-import { type Handler, NoMatch, type RouteIntrinsics } from "#core/router.ts";
+import {
+  type Context,
+  type Handler,
+  NoMatch,
+  type RouteIntrinsics,
+} from "@malobre/bihan";
 
 // unbounded growth?
 const cache = new Map<string, URLPattern>();

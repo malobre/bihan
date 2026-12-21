@@ -1,4 +1,5 @@
-import type { Context, Handler, RouteIntrinsics } from "#src/index.ts";
+import type { Context, Handler, RouteIntrinsics } from "@malobre/bihan";
+
 import { withHeaderFn } from "./with-header.ts";
 
 export type AuthorizeFn<TCtx extends object, TRes> = (

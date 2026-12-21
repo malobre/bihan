@@ -1,4 +1,5 @@
-import type { Handler, RouteIntrinsics } from "#src/index.ts";
+import type { Handler, RouteIntrinsics } from "@malobre/bihan";
+
 import { withHeaderFn } from "./with-header.ts";
 
 const caseInsensitiveCollator = new Intl.Collator("en", {
