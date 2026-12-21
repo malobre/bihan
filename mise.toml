@@ -29,7 +29,7 @@ run = "tsc --project tsconfig.json"
 [tasks."check:biome"]
 run = "biome ci --error-on-warnings"
 
-[tasks."check:tests"]
+[tasks."check:test"]
 depends = ["install"]
 run = "npx vitest run"
 
