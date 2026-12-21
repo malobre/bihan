@@ -16,7 +16,7 @@ type RoutePipe<TCtxData extends object, TRes = unknown> = Pipe<
   TRes
 >;
 
-export const NoMatch: unique symbol = Symbol();
+export const NoMatch: unique symbol = Symbol("NoMatch");
 
 type CreateRoutes<
   TCtxData extends object,
