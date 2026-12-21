@@ -6,24 +6,20 @@
   "license": "MIT",
   "type": "module",
   "files": [
-    "./dist/**/*"
+    "./src/**/*",
+    "!**/*.{spec,spec-d,bench}.ts"
   ],
   "imports": {
     "#src/*": "./src/*",
     "#core/*": "./src/core/*"
   },
   "exports": {
-    ".": "./dist/index.js",
-    "./handlers/*.js": "./dist/handlers/*.js"
-  },
-  "types": "./dist/index.d.ts",
-  "scripts": {
-    "prepare": "tsdown"
+    ".": "./src/index.ts",
+    "./handlers/*.ts": "./src/handlers/*.ts"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
-    "tsdown": "^0.23.9",
     "typescript": "^7.0.2",
     "vitest": "=5.1.2"
   }

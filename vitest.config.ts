@@ -4,7 +4,7 @@ export default defineConfig(() => ({
   test: {
     typecheck: {
       enabled: true,
-      tsconfig: "./tsconfig.vitest.json",
+      tsconfig: "./tsconfig.json",
     },
     coverage: {
       include: ["src/**"],

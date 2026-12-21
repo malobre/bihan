@@ -20,14 +20,11 @@ run = [{ task ="check:*" }]
 
 [tasks.test]
 depends = ["install"]
-run = [
-  "tsc --build --noCheck",
-  "npx vitest dev"
-]
+run = "npx vitest"
 
 [tasks."check:tsc"]
 depends = ["install"]
-run = "tsc --project tsconfig.src.json"
+run = "tsc --project tsconfig.json"
 
 [tasks."check:biome"]
 run = "biome ci --error-on-warnings"

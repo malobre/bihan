@@ -19,8 +19,33 @@
       },
       "correctness": {
         "useImportExtensions": "error"
+      },
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": ["**", "!./**", "!../**", "!#*/**", "!@malobre/bihan"],
+                "message": "no external dependencies"
+              }
+            ]
+          }
+        }
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["**/*.{spec,spec-d,bench}.ts", "vitest.config.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    }
+  ],
   "markdown": { "parser": { "frontmatter": true } }
 }

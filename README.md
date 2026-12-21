@@ -18,8 +18,6 @@ npm install @malobre/bihan
 
 Bihan relies on the [`URLPattern`](https://developer.mozilla.org/en-US/docs/Web/API/URLPattern) global: Node.js ≥ 24, Deno, Bun, Cloudflare Workers, Chrome/Edge ≥ 95, Firefox ≥ 142, Safari ≥ 26.
 
-The package ships compiled JavaScript and type declarations from `dist/`.
-
 ## Usage
 
 ```typescript
