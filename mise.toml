@@ -20,7 +20,7 @@ run = [{ task ="check:*" }]
 
 [tasks."check:tsc"]
 depends = ["install"]
-run = "tsc --project tsconfig.json"
+run = "tsc"
 
 [tasks."check:biome"]
 run = "biome ci --error-on-warnings"
