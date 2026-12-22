@@ -9,10 +9,6 @@
     "./src/**/*",
     "!**/*.{spec,spec-d,bench}.ts"
   ],
-  "imports": {
-    "#src/*": "./src/*",
-    "#core/*": "./src/core/*"
-  },
   "exports": {
     ".": "./src/index.ts",
     "./handlers/*.ts": "./src/handlers/*.ts"
