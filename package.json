@@ -2,8 +2,13 @@
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@malobre/bihan",
   "version": "0.3.0",
+  "description": "A tiny, type-safe router built on URLPattern with zero dependencies",
   "author": "Maël Obréjan <mael.obrejan@protonmail.com>",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malobre/bihan.git"
+  },
   "type": "module",
   "files": [
     "./src/**/*",
