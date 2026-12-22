@@ -51,6 +51,27 @@ it("provides `on` util", async () => {
   `);
 });
 
+it("does not leak ctx mutations across routes", async () => {
+  const request = new Request("https://dummy.invalid");
+
+  await expect(
+    createRouter(({ createPipe }) => [
+      createPipe().pipe((ctx) => {
+        // Mutate in place, then bail out: the next route must not see it.
+        (ctx as { mutated?: boolean }).mutated = true;
+        return NoMatch;
+      }),
+      createPipe().pipe((ctx) => ({
+        success: !("mutated" in ctx),
+      })),
+    ])(request),
+  ).resolves.toMatchInlineSnapshot(`
+    {
+      "success": true,
+    }
+  `);
+});
+
 it("handles `NoMatch`", async () => {
   const request = new Request("https://dummy.invalid");
 
