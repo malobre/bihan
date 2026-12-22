@@ -111,7 +111,6 @@ Handlers that are not final, i.e. could return a `Context`, are prefixed by `wit
 
 ### Builtin middlewares
 
-- `withHeader`
 - `withHeaderFn`
 
 ### Composable handlers

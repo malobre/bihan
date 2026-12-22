@@ -1,84 +1,35 @@
 import { expect, it, vi } from "vitest";
-
 import { createContext } from "#core/context.ts";
-import { withHeader } from "./with-header.ts";
+import { withHeaderFn } from "./with-header.ts";
 
-it("can check for presence", () => {
+it("passes the header value and context to the expectation", () => {
   const request = new Request("https://localhost", {
     headers: { "X-custom": "value" },
   });
+  const ctx = createContext({ request });
+  const expectHeader = vi.fn((value: string | null, context: unknown) => ({
+    value,
+    context,
+  }));
 
-  expect(
-    withHeader("X-custom")(
-      createContext({
-        request,
-        urlPatternResult: {} as unknown as URLPatternResult,
-        branch: vi.fn(),
-      }),
-    ),
-  ).toBeUndefined();
+  const result = withHeaderFn("X-custom", expectHeader)(ctx);
+
+  expect(result).toEqual({ value: "value", context: ctx });
+  expect(expectHeader).toHaveBeenCalledTimes(1);
+  expect(expectHeader).toHaveBeenCalledWith("value", ctx);
 });
 
-it("fails on missing header", async () => {
-  const request = new Request("https://localhost");
-
-  const result = withHeader("X-custom")(
-    createContext({
-      request,
-      urlPatternResult: {} as unknown as URLPatternResult,
-      branch: vi.fn(),
-    }),
+it("passes null when the header is missing", () => {
+  const ctx = createContext({
+    request: new Request("https://localhost"),
+  });
+  const expectHeader = vi.fn(
+    (value: string | null, _context: unknown) => value,
   );
 
-  expect(result).toBeInstanceOf(Response);
+  const result = withHeaderFn("X-custom", expectHeader)(ctx);
 
-  await expect((result as Response).json()).resolves.toMatchInlineSnapshot(`
-      {
-        "message": "expected header to be present: 'X-custom'",
-      }
-    `);
-});
-
-it("can check for value", () => {
-  const request = new Request("https://localhost", {
-    headers: { "X-custom": "value" },
-  });
-
-  expect(
-    withHeader(
-      "X-custom",
-      "value",
-    )(
-      createContext({
-        request,
-        urlPatternResult: {} as unknown as URLPatternResult,
-        branch: vi.fn(),
-      }),
-    ),
-  ).toBeUndefined();
-});
-
-it("fails on wrong value", async () => {
-  const request = new Request("https://localhost", {
-    headers: { "X-custom": "invalid" },
-  });
-
-  const result = withHeader(
-    "X-custom",
-    "value",
-  )(
-    createContext({
-      request,
-      urlPatternResult: {} as unknown as URLPatternResult,
-      branch: vi.fn(),
-    }),
-  );
-
-  expect(result).toBeInstanceOf(Response);
-
-  await expect((result as Response).json()).resolves.toMatchInlineSnapshot(`
-    {
-      "message": "invalid header value for 'X-custom', expected 'value', got 'invalid'",
-    }
-  `);
+  expect(result).toBeNull();
+  expect(expectHeader).toHaveBeenCalledTimes(1);
+  expect(expectHeader).toHaveBeenCalledWith(null, ctx);
 });
