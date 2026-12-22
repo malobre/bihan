@@ -1,7 +1,6 @@
-import { NoMatch } from "@malobre/bihan";
+import { createContext, NoMatch } from "@malobre/bihan";
 import { describe, expect, it } from "vitest";
 
-import { createContext } from "#core/context.ts";
 import { filterMethod } from "./filter-method.ts";
 
 describe("simple method filter", () => {

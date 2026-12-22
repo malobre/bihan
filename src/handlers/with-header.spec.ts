@@ -1,5 +1,6 @@
+import { createContext } from "@malobre/bihan";
 import { expect, it, vi } from "vitest";
-import { createContext } from "#core/context.ts";
+
 import { withHeaderFn } from "./with-header.ts";
 
 it("passes the header value and context to the expectation", () => {
