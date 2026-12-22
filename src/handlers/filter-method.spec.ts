@@ -47,3 +47,25 @@ describe("array of method filter", () => {
     ).toBe(NoMatch);
   });
 });
+
+describe("set of method filter", () => {
+  it("passthrough on match", () => {
+    const handler = filterMethod(new Set(["GET", "POST"]));
+
+    expect(
+      handler(
+        createContext({
+          request: new Request("https://dummy.invalid", { method: "POST" }),
+        }),
+      ),
+    ).toBeUndefined();
+  });
+
+  it("returns `NoMatch` on mismatch", () => {
+    const handler = filterMethod(new Set(["PUT", "POST"]));
+
+    expect(
+      handler(createContext({ request: new Request("https://dummy.invalid") })),
+    ).toBe(NoMatch);
+  });
+});

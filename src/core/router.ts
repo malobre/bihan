@@ -30,7 +30,7 @@ type CreateRoutes<
 }: {
   createPipe: () => NilPipe<Context.MergeUnwrapped<TCtxData, RouteIntrinsics>>;
   on: (
-    method: Method | Method[],
+    method: Method | Iterable<Method>,
     pattern: string | URLPattern | URLPatternInit,
   ) => Pipe<
     RouteIntrinsics,

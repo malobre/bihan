@@ -17,11 +17,11 @@ export type Method =
   | (string & {});
 
 export const filterMethod = <TCtxData extends RouteIntrinsics>(
-  method: Method | Method[],
+  method: Method | Iterable<Method>,
 ): Handler<TCtxData, typeof NoMatch | undefined> => {
-  if (Array.isArray(method)) {
-    return ({ request }) =>
-      method.some((method) => method === request.method) ? undefined : NoMatch;
+  if (typeof method === "object" && Symbol.iterator in method) {
+    const methods = new Set(method);
+    return ({ request }) => (methods.has(request.method) ? undefined : NoMatch);
   }
 
   return ({ request }) => (request.method === method ? undefined : NoMatch);
