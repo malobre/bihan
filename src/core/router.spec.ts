@@ -133,3 +133,26 @@ it("injects the request over seed data", async () => {
 
   await expect(route(request)).resolves.toBe(request);
 });
+
+it("returns undefined when a matched route produces no value", async () => {
+  const request = new Request("https://dummy.invalid");
+
+  await expect(
+    createRouter(({ createPipe }) => [
+      // Matches but never terminates: every handler passes the context through.
+      createPipe().pipe((ctx) => ctx.with({ step: 1 })),
+      createPipe().pipe(() => "second route"),
+    ])(request),
+  ).resolves.toBeUndefined();
+});
+
+it("returns undefined for a matched route with no handlers", async () => {
+  const request = new Request("https://dummy.invalid/health");
+
+  await expect(
+    createRouter(({ on }) => [
+      on("GET", "/health"),
+      on("GET", "/health").pipe(() => "second route"),
+    ])(request),
+  ).resolves.toBeUndefined();
+});
