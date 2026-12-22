@@ -5,9 +5,6 @@ import {
   type RouteIntrinsics,
 } from "@malobre/bihan";
 
-// unbounded growth?
-const cache = new Map<string, URLPattern>();
-
 export const filterURLPattern = <TCtxData extends RouteIntrinsics>(
   // A pathname component pattern, URLPattern or URLPatternInit
   pattern: string | URLPattern | URLPatternInit,
@@ -25,14 +22,8 @@ export const filterURLPattern = <TCtxData extends RouteIntrinsics>(
     pattern instanceof URLPattern
       ? pattern
       : typeof pattern === "string"
-        ? cache.getOrInsertComputed(
-            pattern,
-            () => new URLPattern({ pathname: pattern }),
-          )
-        : cache.getOrInsertComputed(
-            JSON.stringify(pattern),
-            () => new URLPattern(pattern),
-          );
+        ? new URLPattern({ pathname: pattern })
+        : new URLPattern(pattern);
 
   return (ctx) => {
     const urlPatternResult = urlPattern.exec(ctx.request.url);
